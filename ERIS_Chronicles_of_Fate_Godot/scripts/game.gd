@@ -27,7 +27,6 @@ var skill_levels := {"Strike": 0, "Dash": 0, "Burst": 0}
 var damage: int = hero_attack + int(skill_levels["Strike"]) * 12 + rng.randi_range(0, 8)
 var rarity: String = RARITIES[rng.randi_range(0, 2)]
 var item_id: String = ["mana_crystal", "rusted_sword", "emerald_gem"][rng.randi_range(0, 2)]
-var k: int = event.keycode
 
 var map_index := 0
 var enemies: Array[Dictionary] = []
@@ -106,7 +105,7 @@ func _attack() -> void:
 			best = d
 			target = i
 	if target >= 0:
-		var damage := hero_attack + skill_levels["Strike"] * 12 + rng.randi_range(0, 8)
+		var damage: int = hero_attack + int(skill_levels["Strike"]) * 12 + rng.randi_range(0, 8)
 		enemies[target].hp -= damage
 		message = "Eris gây %d sát thương!" % damage
 		if enemies[target].hp <= 0:
@@ -117,8 +116,8 @@ func _attack() -> void:
 			hero_experience += 22 + map_index * 8
 			var drop_roll := rng.randi_range(1, 100)
 			if drop_roll <= hero_luck / 2:
-				var rarity := RARITIES[rng.randi_range(0, 2)]
-				var item_id := ["mana_crystal", "rusted_sword", "emerald_gem"][rng.randi_range(0, 2)]
+				var rarity: String = str(RARITIES[rng.randi_range(0, 2)])
+				var item_id: String = str(["mana_crystal", "rusted_sword", "emerald_gem"][rng.randi_range(0, 2)])
 				loot.append({"item_id": item_id, "rarity_id": rarity.to_lower()})
 			message = "Đã hạ %s • +%d vàng • +EXP" % [dead.enemy_id, gold]
 			_check_level()
@@ -277,7 +276,7 @@ func _draw_cheat() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		var k := event.keycode
+		var k: int = event.keycode
 		if state == "title":
 			if k == KEY_1: state = "class_select"
 			elif k == KEY_2: _load_game(); state = "world"
