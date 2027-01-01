@@ -1,0 +1,46 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    name: Export Android Debug APK
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Prepare Godot user configuration
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          if [ "$HOME" != "/root" ] && [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot "$HOME/.config/godot"
+          fi
+          if [ "$HOME" != "/root" ] && [ -d "/root/.local/share/godot/export_templates/${GODOT_VERSION:-4.3}.stable" ]; then
+            cp -a "/root/.local/share/godot/export_templates/${GODOT_VERSION:-4.3}.stable" "$HOME/.local/share/godot/export_templates/"
+          fi
+          mkdir -p build
+
+      - name: Validate project and export APK
+        run: |
+          godot --headless --path . --editor --quit
+          godot --headless --path . --verbose --export-debug "Android" build/ERIS-debug.apk
+          test -s build/ERIS-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ERIS-Android-Debug-APK
+          path: build/ERIS-debug.apk
+          if-no-files-found: error
+          retention-days: 14
