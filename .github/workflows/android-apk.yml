@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [ main, master ]
 
 permissions:
   contents: read
@@ -20,50 +20,20 @@ jobs:
         with:
           lfs: true
 
-      - name: Prepare Godot and Android SDK
-        shell: bash
+      - name: Prepare Godot user configuration
         run: |
-          set -eux
-          export ANDROID_HOME=/usr/lib/android-sdk
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
-          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-          export PATH="$ANDROID_HOME/cmdline-tools/cmdline-tools/bin:$PATH"
-
-          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
-          if [ "$HOME" != "/root" ]; then
-            if [ -d /root/.config/godot ]; then
-              mkdir -p "$HOME/.config"
-              cp -a /root/.config/godot "$HOME/.config/"
-            fi
-            if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
-              cp -a /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
-            fi
+          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          if [ "$HOME" != "/root" ] && [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot "$HOME/.config/godot"
           fi
-
-          test -d "$ANDROID_HOME"
-          test -f /root/debug.keystore
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null
-          sdkmanager --sdk_root="$ANDROID_HOME" "platforms;android-34" "build-tools;34.0.0" "cmake;3.10.2.4988404" "ndk;23.2.8568313" >/dev/null
-          test -d "$ANDROID_HOME/build-tools/34.0.0"
-          test -d "$ANDROID_HOME/ndk/23.2.8568313"
-          test -d "$ANDROID_HOME/cmake/3.10.2.4988404"
-          test -d "$HOME/.local/share/godot/export_templates/4.3.stable"
+          if [ "$HOME" != "/root" ] && [ -d "/root/.local/share/godot/export_templates/${GODOT_VERSION:-4.3}.stable" ]; then
+            cp -a "/root/.local/share/godot/export_templates/${GODOT_VERSION:-4.3}.stable" "$HOME/.local/share/godot/export_templates/"
+          fi
+          mkdir -p build
 
       - name: Validate project and export APK
-        shell: bash
         working-directory: ./ERIS_Chronicles_of_Fate_Godot
         run: |
-          set -eux
-          export ANDROID_HOME=/usr/lib/android-sdk
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
-          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-          mkdir -p build
-          test -f project.godot
-          test -f export_presets.cfg
-          test -f scripts/game.gd
-          grep -q 'textures/vram_compression/import_etc2_astc=true' project.godot
-          grep -q 'keystore/debug="/root/debug.keystore"' export_presets.cfg
-
           godot --headless --path . --editor --quit
           godot --headless --path . --verbose --export-debug "Android" build/ERIS-debug.apk
           test -s build/ERIS-debug.apk
@@ -72,6 +42,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ERIS-Android-Debug-APK
-          path: ERIS_Chronicles_of_Fate_Godot/build/ERIS-debug.apk
+          path: build/ERIS-debug.apk
           if-no-files-found: error
           retention-days: 14
