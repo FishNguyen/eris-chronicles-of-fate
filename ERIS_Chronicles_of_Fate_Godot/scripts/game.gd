@@ -23,6 +23,12 @@ var hero_agility := 18
 var hero_luck := 100
 var skill_points := 0
 var skill_levels := {"Strike": 0, "Dash": 0, "Burst": 0}
+
+var damage: int = hero_attack + int(skill_levels["Strike"]) * 12 + rng.randi_range(0, 8)
+var rarity: String = RARITIES[rng.randi_range(0, 2)]
+var item_id: String = ["mana_crystal", "rusted_sword", "emerald_gem"][rng.randi_range(0, 2)]
+var k: int = event.keycode
+
 var map_index := 0
 var enemies: Array[Dictionary] = []
 var loot: Array[Dictionary] = []
