@@ -32,7 +32,7 @@ jobs:
           mkdir -p build
 
       - name: Validate project and export APK
-        working-directory: ./ERIS_Chronicles_of_Fate_Godot
+        working-directory: ./eris-chronicles-of-fate
         run: |
           godot --headless --path . --editor --quit
           godot --headless --path . --verbose --export-debug "Android" build/ERIS-debug.apk
