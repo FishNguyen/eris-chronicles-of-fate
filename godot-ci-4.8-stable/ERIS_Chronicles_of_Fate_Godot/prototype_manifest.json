@@ -1,0 +1,13 @@
+{
+  "project": "ERIS Chronicles of Fate",
+  "version": "0.1.2-prototype",
+  "engine": "Godot 4.3 Standard",
+  "code_language": "GDScript",
+  "internal_identifiers": "English",
+  "display_language": "Vietnamese prototype UI",
+  "target_platform": "Android ARM64",
+  "fps_cap": 30,
+  "export_preset": "Android",
+  "build_workflow": ".github/workflows/android-apk.yml",
+  "status": "source prototype; online APK workflow included but not yet executed"
+}
